@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraFit | Daily Activity Tracker & AI Insights</title>
+  <meta name="description" content="AuraFit helps you track daily fitness, steps, water intake, sleep, and exercise, unlocking actionable personalized AI insights.">
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Style Sheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="light-mode">
+
+  <!-- Splash Screen Loader -->
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-content">
+      <div class="logo-wrapper splash-logo">
+        <div class="logo-icon">
+          <i data-lucide="zap" class="pulse-icon"></i>
+        </div>
+        <span class="logo-text">Aura<span>Fit</span></span>
+      </div>
+      <div class="splash-loader-bar">
+        <div class="splash-loader-fill"></div>
+      </div>
+      <p class="splash-tagline">Track Today, Transform Tomorrow</p>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <div class="logo-wrapper">
+          <div class="logo-icon">
+            <i data-lucide="zap" class="pulse-icon"></i>
+          </div>
+          <span class="logo-text">Aura<span>Fit</span></span>
+        </div>
+        <button class="mobile-close-btn" id="mobileCloseBtn">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- User Profile Summary (Sidebar) -->
+      <div class="sidebar-profile" id="sidebarProfileCard" style="display: none;">
+        <div class="avatar-container">
+          <div class="avatar-ring"></div>
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop" alt="User Avatar" class="user-avatar" id="sidebarAvatar">
+        </div>
+        <div class="profile-info">
+          <h4 class="user-name" id="sidebarUserName">Guest User</h4>
+          <span class="user-role">Fitness Enthusiast</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="sidebar-nav">
+        <ul>
+          <!-- Public Link -->
+          <li>
+            <a href="#landing" class="nav-link active" data-view="landing">
+              <i data-lucide="home"></i>
+              <span>Home</span>
+            </a>
+          </li>
+          
+          <!-- Private Links (Hidden when logged out) -->
+          <li class="auth-only" style="display: none;">
+            <a href="#dashboard" class="nav-link" data-view="dashboard">
+              <i data-lucide="layout-dashboard"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="auth-only" style="display: none;">
+            <a href="#tracker" class="nav-link" data-view="tracker">
+              <i data-lucide="plus-circle"></i>
+              <span>Log Activity</span>
+            </a>
+          </li>
+          <li class="auth-only" style="display: none;">
+            <a href="#reports" class="nav-link" data-view="reports">
+              <i data-lucide="bar-chart-3"></i>
+              <span>Analytics</span>
+            </a>
+          </li>
+          <li class="auth-only" style="display: none;">
+            <a href="#insights" class="nav-link" data-view="insights">
+              <i data-lucide="sparkles"></i>
+              <span>AI Insights</span>
+            </a>
+          </li>
+          <li class="auth-only" style="display: none;">
+            <a href="#profile" class="nav-link" data-view="profile">
+              <i data-lucide="user"></i>
+              <span>Profile & Goals</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Sidebar Footer (Auth toggles) -->
+      <div class="sidebar-footer">
+        <a href="#auth" class="nav-btn auth-out-btn" id="sidebarAuthBtn" data-view="auth">
+          <i data-lucide="log-in"></i>
+          <span>Sign In</span>
+        </a>
+        <a href="#" class="nav-btn auth-in-btn" id="sidebarLogoutBtn" style="display: none;">
+          <i data-lucide="log-out"></i>
+          <span>Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel Wrapper -->
+    <main class="main-content">
+      
+      <!-- Top Action Bar -->
+      <header class="top-bar">
+        <div class="top-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="greeting-container">
+            <h2 id="topBarGreeting">Hello, Visitor!</h2>
+            <p id="topBarSubheading">Welcome to AuraFit health tracking.</p>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <!-- Dark Mode Toggle -->
+          <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Dark Mode">
+            <i data-lucide="moon" class="dark-icon"></i>
+            <i data-lucide="sun" class="light-icon" style="display: none;"></i>
+          </button>
+
+          <!-- Notifications System -->
+          <div class="notification-wrapper">
+            <button class="notification-btn" id="notificationBtn">
+              <i data-lucide="bell"></i>
+              <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+            </button>
+            <div class="notification-dropdown" id="notificationDropdown">
+              <div class="dropdown-header">
+                <h3>Notifications</h3>
+                <button id="clearNotificationsBtn">Clear All</button>
+              </div>
+              <ul class="notification-list" id="notificationList">
+                <li class="empty-notification">No new notifications.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Quick Date Selector -->
+          <div class="date-selector-wrapper auth-only" style="display: none;">
+            <input type="date" id="globalDateSelector" class="global-date-input">
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW PANELS -->
+      <div class="content-view-container">
+
+        <!-- 1. LANDING PAGE VIEW -->
+        <section id="landing-view" class="view-panel active-view">
+          <div class="landing-hero">
+            <div class="hero-content">
+              <div class="badge-pill">✨ Start Your Wellness Journey Today</div>
+              <h1>Track Today, <br><span class="gradient-text">Transform Tomorrow</span> <br>with AI-Powered Insights.</h1>
+              <p>Elevate your lifestyle. AuraFit automatically connects your steps, hydration, sleep, and exercise data to supply dynamic, human-like AI health improvements recommendations.</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" onclick="window.location.hash='#auth'">Get Started Now <i data-lucide="arrow-right"></i></button>
+                <a href="#features-anchor" class="btn btn-secondary-outline">Learn More</a>
+              </div>
+            </div>
+            <div class="hero-illustration">
+              <div class="circle-graphic shadow-ring"></div>
+              <div class="circle-graphic circle-inner"></div>
+              <div class="floating-dashboard-card card-steps">
+                <div class="card-icon"><i data-lucide="footprints"></i></div>
+                <div class="card-detail">
+                  <span class="label">Steps Taken</span>
+                  <span class="val">9,420 / 10K</span>
+                </div>
+              </div>
+              <div class="floating-dashboard-card card-health">
+                <div class="card-icon"><i data-lucide="sparkles"></i></div>
+                <div class="card-detail">
+                  <span class="label">Aura Health Score</span>
+                  <span class="val">89%</span>
+                </div>
+              </div>
+              <div class="floating-dashboard-card card-water">
+                <div class="card-icon"><i data-lucide="droplet"></i></div>
+                <div class="card-detail">
+                  <span class="label">Hydration</span>
+                  <span class="val">2.4L / 3L</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Features Section -->
+          <div id="features-anchor" class="landing-features">
+            <div class="section-title">
+              <h2>Smart Wellness Features</h2>
+              <p>Everything you need to monitor metrics, build consistency, and level up your habits.</p>
+            </div>
+            <div class="features-grid">
+              <div class="feature-card">
+                <div class="icon-box color-green"><i data-lucide="activity"></i></div>
+                <h3>Activity Tracking</h3>
+                <p>Log steps, intensive physical exercise durations, mood levels, sleep patterns, and hydration targets effortlessly.</p>
+              </div>
+              <div class="feature-card">
+                <div class="icon-box color-blue"><i data-lucide="sparkles"></i></div>
+                <h3>AI Insights</h3>
+                <p>Unlock customized diagnostics detailing trends, patterns, warnings, and goal completion scores computed daily.</p>
+              </div>
+              <div class="feature-card">
+                <div class="icon-box color-purple"><i data-lucide="trending-up"></i></div>
+                <h3>Data Visualization</h3>
+                <p>Visualize progress with dynamic graphs of logs, identifying performance correlations between mood, rest, and steps.</p>
+              </div>
+              <div class="feature-card">
+                <div class="icon-box color-red"><i data-lucide="heart"></i></div>
+                <h3>Health Monitoring</h3>
+                <p>Stay motivated with a dynamic Health Score calculated from multi-dimensional wellness criteria goals.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Benefits Section -->
+          <div class="landing-benefits">
+            <div class="benefits-split">
+              <div class="benefits-image">
+                <img src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=600&auto=format&fit=crop" alt="Workout Wellness" class="rounded-img">
+              </div>
+              <div class="benefits-content">
+                <h2>Why Choose AuraFit?</h2>
+                <ul class="benefits-list">
+                  <li>
+                    <div class="list-bullet"><i data-lucide="check-circle-2"></i></div>
+                    <div>
+                      <strong>All-In-One Unified Tracking:</strong> No need for disjointed logs. Keep record of water, sleep, emotions, and calories combined.
+                    </div>
+                  </li>
+                  <li>
+                    <div class="list-bullet"><i data-lucide="check-circle-2"></i></div>
+                    <div>
+                      <strong>Gamified Consistency Badges:</strong> Collect awards like Hydration Hero, Sleep Guru, and Ultra Walker as you sustain streaks.
+                    </div>
+                  </li>
+                  <li>
+                    <div class="list-bullet"><i data-lucide="check-circle-2"></i></div>
+                    <div>
+                      <strong>Responsive & Secure Offline first:</strong> Local storage ensures quick access, private data ownership, and instant loading.
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <footer class="landing-footer">
+            <div class="footer-bottom">
+              <p>&copy; 2026 AuraFit Daily Activity Tracker. Developed with care.</p>
+              <div class="footer-team">
+                <span>Created by Team AuraFit</span>
+              </div>
+            </div>
+          </footer>
+        </section>
+
+
+        <!-- 2. LOGIN / REGISTER VIEW -->
+        <section id="auth-view" class="view-panel">
+          <div class="auth-card">
+            <div class="auth-tabs">
+              <button class="auth-tab active" id="tabLoginBtn">Sign In</button>
+              <button class="auth-tab" id="tabRegisterBtn">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active-form">
+              <h3>Welcome Back</h3>
+              <p class="form-desc">Log in to check your health score and AI metrics.</p>
+              
+              <div class="form-group">
+                <label for="loginEmail">Email Address</label>
+                <div class="input-icon-wrapper">
+                  <i data-lucide="mail"></i>
+                  <input type="email" id="loginEmail" placeholder="name@example.com" required autocomplete="email">
+                </div>
+                <span class="validation-error" id="loginEmailError"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <div class="input-icon-wrapper">
+                  <i data-lucide="lock"></i>
+                  <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+                <span class="validation-error" id="loginPasswordError"></span>
+              </div>
+
+              <div class="form-options">
+                <label class="checkbox-container">
+                  <input type="checkbox" id="rememberMe">
+                  <span class="checkmark"></span>
+                  Remember Me
+                </label>
+                <a href="#" class="forgot-pwd" onclick="alert('Demo feature: Enter password as matches or click Register.'); return false;">Forgot Password?</a>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form">
+              <h3>Create Account</h3>
+              <p class="form-desc">Start measuring and tracking your activities with AI insights.</p>
+
+              <div class="form-group">
+                <label for="registerName">Full Name</label>
+                <div class="input-icon-wrapper">
+                  <i data-lucide="user"></i>
+                  <input type="text" id="registerName" placeholder="John Doe" required autocomplete="name">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="registerEmail">Email Address</label>
+                <div class="input-icon-wrapper">
+                  <i data-lucide="mail"></i>
+                  <input type="email" id="registerEmail" placeholder="name@example.com" required autocomplete="email">
+                </div>
+                <span class="validation-error" id="registerEmailError"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="registerPassword">Password</label>
+                <div class="input-icon-wrapper">
+                  <i data-lucide="lock"></i>
+                  <input type="password" id="registerPassword" placeholder="Minimum 6 characters" required autocomplete="new-password">
+                </div>
+                <div class="password-strength" id="pwdStrengthBar">
+                  <span class="strength-fill"></span>
+                </div>
+                <span class="validation-hint" id="pwdStrengthText">Enter a strong password.</span>
+                <span class="validation-error" id="registerPasswordError"></span>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+            </form>
+          </div>
+        </section>
+
+
+        <!-- 3. DASHBOARD VIEW -->
+        <section id="dashboard-view" class="view-panel">
+          <div class="dashboard-grid">
+            
+            <!-- Health Score Card -->
+            <div class="dashboard-card health-score-card">
+              <div class="card-header">
+                <h3>Overall Health Score</h3>
+                <i data-lucide="sparkles" class="ai-spark-icon"></i>
+              </div>
+              <div class="health-gauge-container">
+                <svg class="health-svg" viewBox="0 0 120 120">
+                  <circle class="gauge-bg" cx="60" cy="60" r="50"></circle>
+                  <circle class="gauge-fill" id="dashboardHealthGauge" cx="60" cy="60" r="50" style="stroke-dasharray: 314; stroke-dashoffset: 314;"></circle>
+                </svg>
+                <div class="gauge-text">
+                  <span id="dashboardHealthVal">0</span>
+                  <span class="gauge-unit">/100</span>
+                </div>
+              </div>
+              <div class="score-summary-text" id="dashboardHealthDesc">
+                Log activities to see your score update in real-time.
+              </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="dashboard-stats-grid">
+              
+              <!-- Steps Card -->
+              <div class="stat-card border-green">
+                <div class="stat-icon bg-light-green text-green">
+                  <i data-lucide="footprints"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-label">Steps Today</span>
+                  <h3 class="stat-value" id="dashStepsVal">0</h3>
+                  <div class="stat-progress-bar">
+                    <div class="progress-fill bg-green" id="dashStepsBar" style="width: 0%"></div>
+                  </div>
+                  <span class="stat-goal-text" id="dashStepsGoalText">Goal: 0 steps</span>
+                </div>
+              </div>
+
+              <!-- Exercise Card -->
+              <div class="stat-card border-blue">
+                <div class="stat-icon bg-light-blue text-blue">
+                  <i data-lucide="timer"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-label">Exercise Duration</span>
+                  <h3 class="stat-value" id="dashDurationVal">0 <span class="unit">mins</span></h3>
+                  <div class="stat-progress-bar">
+                    <div class="progress-fill bg-blue" id="dashDurationBar" style="width: 0%"></div>
+                  </div>
+                  <span class="stat-goal-text" id="dashDurationGoalText">Goal: 0 mins</span>
+                </div>
+              </div>
+
+              <!-- Calories Card -->
+              <div class="stat-card border-red">
+                <div class="stat-icon bg-light-red text-red">
+                  <i data-lucide="flame"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-label">Calories Burned</span>
+                  <h3 class="stat-value" id="dashCaloriesVal">0 <span class="unit">kcal</span></h3>
+                  <div class="stat-progress-bar">
+                    <div class="progress-fill bg-red" id="dashCaloriesBar" style="width: 0%"></div>
+                  </div>
+                  <span class="stat-goal-text" id="dashCaloriesGoalText">Target: 0 kcal</span>
+                </div>
+              </div>
+
+              <!-- Water Intake Card -->
+              <div class="stat-card border-cyan">
+                <div class="stat-icon bg-light-cyan text-cyan">
+                  <i data-lucide="droplet"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-label">Water Intake</span>
+                  <h3 class="stat-value" id="dashWaterVal">0 <span class="unit">L</span></h3>
+                  <div class="stat-progress-bar">
+                    <div class="progress-fill bg-cyan" id="dashWaterBar" style="width: 0%"></div>
+                  </div>
+                  <span class="stat-goal-text" id="dashWaterGoalText">Goal: 0 L</span>
+                </div>
+              </div>
+
+              <!-- Sleep Card -->
+              <div class="stat-card border-purple">
+                <div class="stat-icon bg-light-purple text-purple">
+                  <i data-lucide="moon"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-label">Sleep Hours</span>
+                  <h3 class="stat-value" id="dashSleepVal">0 <span class="unit">hrs</span></h3>
+                  <div class="stat-progress-bar">
+                    <div class="progress-fill bg-purple" id="dashSleepBar" style="width: 0%"></div>
+                  </div>
+                  <span class="stat-goal-text" id="dashSleepGoalText">Goal: 0 hrs</span>
+                </div>
+              </div>
+
+              <!-- Mood Card -->
+              <div class="stat-card border-orange">
+                <div class="stat-icon bg-light-orange text-orange">
+                  <i data-lucide="smile"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-label">Current Mood</span>
+                  <h3 class="stat-value" id="dashMoodVal">None</h3>
+                  <span class="mood-subtitle" id="dashMoodSub">Not logged yet</span>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Bottom Dashboard Panel (Insight Preview & Motivational Widget) -->
+          <div class="dashboard-footer-row">
+            <div class="dashboard-card preview-card">
+              <div class="card-header">
+                <h3>Latest AI Insight</h3>
+                <a href="#insights" class="view-all-link">Full Report <i data-lucide="arrow-right"></i></a>
+              </div>
+              <div class="insight-preview-box" id="dashboardInsightPreview">
+                <i data-lucide="sparkles"></i>
+                <p>Welcome! Add activity data to generate personalized health suggestions.</p>
+              </div>
+            </div>
+            
+            <div class="dashboard-card tip-card">
+              <div class="card-header">
+                <h3>Daily Health Motivation</h3>
+                <i data-lucide="quote"></i>
+              </div>
+              <p class="motivation-quote" id="motivationQuote">"The only bad workout is the one that didn't happen. Small choices build life changing habits."</p>
+              <span class="motivation-author">— AuraFit Wellness</span>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 4. ACTIVITY TRACKER VIEW -->
+        <section id="tracker-view" class="view-panel">
+          <div class="tracker-layout">
+            
+            <!-- Input Form Card -->
+            <div class="dashboard-card tracker-form-card">
+              <div class="card-header">
+                <h3>Log Activity Metrics</h3>
+                <span class="log-date-label" id="trackerLogDateDisplay">Today</span>
+              </div>
+              
+              <form id="activityLogForm">
+                
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="inputSteps"><i data-lucide="footprints"></i> Number of Steps</label>
+                    <input type="number" id="inputSteps" min="0" max="100000" placeholder="e.g. 8000" required>
+                    <span class="input-helper">Goal percentage increases score.</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="inputExercise"><i data-lucide="timer"></i> Exercise Duration (mins)</label>
+                    <input type="number" id="inputExercise" min="0" max="1440" placeholder="e.g. 45" required>
+                    <span class="input-helper">Estimated calories automatically calculated.</span>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="inputWater"><i data-lucide="droplet"></i> Water Intake (liters)</label>
+                    <input type="number" id="inputWater" step="0.1" min="0" max="20" placeholder="e.g. 2.5" required>
+                    <span class="input-helper">Liters consumed.</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="inputSleep"><i data-lucide="moon"></i> Sleep Hours</label>
+                    <input type="number" id="inputSleep" step="0.5" min="0" max="24" placeholder="e.g. 7.5" required>
+                    <span class="input-helper">Duration of rest in hours.</span>
+                  </div>
+                </div>
+
+                <!-- Mood Selection -->
+                <div class="form-group">
+                  <label class="label-mood">Daily Mood State</label>
+                  <div class="mood-selector-container">
+                    <label class="mood-option">
+                      <input type="radio" name="inputMood" value="Energetic" required>
+                      <span class="mood-circle hover-grow">
+                        <span class="mood-emoji">⚡</span>
+                        <span class="mood-text">Energetic</span>
+                      </span>
+                    </label>
+                    <label class="mood-option">
+                      <input type="radio" name="inputMood" value="Good" checked>
+                      <span class="mood-circle hover-grow">
+                        <span class="mood-emoji">😊</span>
+                        <span class="mood-text">Good</span>
+                      </span>
+                    </label>
+                    <label class="mood-option">
+                      <input type="radio" name="inputMood" value="Neutral">
+                      <span class="mood-circle hover-grow">
+                        <span class="mood-emoji">😐</span>
+                        <span class="mood-text">Neutral</span>
+                      </span>
+                    </label>
+                    <label class="mood-option">
+                      <input type="radio" name="inputMood" value="Tired">
+                      <span class="mood-circle hover-grow">
+                        <span class="mood-emoji">🥱</span>
+                        <span class="mood-text">Tired</span>
+                      </span>
+                    </label>
+                    <label class="mood-option">
+                      <input type="radio" name="inputMood" value="Stressed">
+                      <span class="mood-circle hover-grow">
+                        <span class="mood-emoji">😫</span>
+                        <span class="mood-text">Stressed</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                  <i data-lucide="save"></i> Save Activity Log
+                </button>
+              </form>
+            </div>
+
+            <!-- Logs History -->
+            <div class="dashboard-card history-card">
+              <div class="card-header">
+                <h3>Activity Logs History</h3>
+                <div class="history-actions">
+                  <button class="btn btn-small btn-secondary-outline" id="loadMockDataBtn" title="Load sample history for testing charts">
+                    <i data-lucide="database"></i> Load Sample Data
+                  </button>
+                </div>
+              </div>
+              <div class="history-table-container">
+                <table class="history-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Steps</th>
+                      <th>Exercise</th>
+                      <th>Water</th>
+                      <th>Sleep</th>
+                      <th>Mood</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyTableBody">
+                    <tr>
+                      <td colspan="7" class="empty-table">No logs recorded yet. Use the form above to add a log!</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- 5. REPORTS AND ANALYTICS VIEW -->
+        <section id="reports-view" class="view-panel">
+          <div class="analytics-header-row">
+            <div class="analytics-info">
+              <h3>Analytics Overview</h3>
+              <p>Explore weekly and monthly performance distributions below.</p>
+            </div>
+            <button class="btn btn-primary" id="exportPdfBtn">
+              <i data-lucide="file-text"></i> Export Report (PDF / Print)
+            </button>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="charts-grid">
+            <!-- Weekly Activity (Steps & Calories) -->
+            <div class="dashboard-card chart-card">
+              <div class="card-header">
+                <h4>Weekly Activity Trends</h4>
+                <i data-lucide="trending-up"></i>
+              </div>
+              <div class="chart-container">
+                <canvas id="weeklyActivityChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Calories Burned -->
+            <div class="dashboard-card chart-card">
+              <div class="card-header">
+                <h4>Calories Burned vs Goal</h4>
+                <i data-lucide="flame"></i>
+              </div>
+              <div class="chart-container">
+                <canvas id="caloriesChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Sleep Analysis -->
+            <div class="dashboard-card chart-card">
+              <div class="card-header">
+                <h4>Sleep Hours & Mood Analysis</h4>
+                <i data-lucide="moon"></i>
+              </div>
+              <div class="chart-container">
+                <canvas id="sleepChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Water Intake Chart -->
+            <div class="dashboard-card chart-card">
+              <div class="card-header">
+                <h4>Water Intake (Hydration Trends)</h4>
+                <i data-lucide="droplet"></i>
+              </div>
+              <div class="chart-container">
+                <canvas id="waterChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 6. AI INSIGHTS VIEW -->
+        <section id="insights-view" class="view-panel">
+          <div class="insights-layout">
+            
+            <!-- Left Side: Health Score Deep Dive & Consistency -->
+            <div class="insights-left-col">
+              <div class="dashboard-card score-deep-card">
+                <h3>AI Insights Engine</h3>
+                <div class="score-breakdown-wrapper">
+                  <div class="circular-score-wrapper">
+                    <svg viewBox="0 0 100 100" class="score-breakdown-svg">
+                      <circle cx="50" cy="50" r="42" class="ring-bg"></circle>
+                      <circle cx="50" cy="50" r="42" class="ring-fg" id="insightsHealthRing" style="stroke-dasharray: 263.8; stroke-dashoffset: 263.8;"></circle>
+                    </svg>
+                    <div class="score-value" id="insightsHealthScoreVal">0</div>
+                  </div>
+                  
+                  <div class="breakdown-details">
+                    <h4>Weekly Score Profile</h4>
+                    <div class="goal-progress-group">
+                      <div class="progress-label-row">
+                        <span>Goal Achievement Percentage</span>
+                        <strong id="insightsGoalPctVal">0%</strong>
+                      </div>
+                      <div class="bar-progress">
+                        <div class="bar-fill bg-green" id="insightsGoalPctBar" style="width: 0%"></div>
+                      </div>
+                    </div>
+                    
+                    <p class="breakdown-desc">This rating represents a balanced weighted average of steps, hydration levels, and exercise ratios from your historical data logs.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Achievement Badges Card -->
+              <div class="dashboard-card badges-card">
+                <div class="card-header">
+                  <h3>Consistency Badges</h3>
+                  <span class="badge-count" id="badgeCounter">0 / 6 Unlocked</span>
+                </div>
+                <p class="badges-desc">Complete targets to unlock these achievements.</p>
+                <div class="badges-grid" id="badgesGrid">
+                  <!-- Badges will be generated by app.js -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side: AI Recommendations & Weekly Summary -->
+            <div class="insights-right-col">
+              
+              <!-- Weekly Summary Card -->
+              <div class="dashboard-card summary-card">
+                <div class="card-header">
+                  <h3>AI Diagnostics Summary</h3>
+                  <i data-lucide="bot"></i>
+                </div>
+                <div class="summary-para-wrapper">
+                  <p id="insightsSummaryText">Log a few days of activities to allow AuraFit AI to analyze details, diagnose trends, and deliver a comprehensive weekly health diagnosis.</p>
+                </div>
+              </div>
+
+              <!-- Bullet Suggestions -->
+              <div class="dashboard-card suggestions-card">
+                <div class="card-header">
+                  <h3>Actionable Recommendations</h3>
+                  <i data-lucide="check-square"></i>
+                </div>
+                <ul class="suggestions-list" id="insightsSuggestionsList">
+                  <li class="empty-suggestion">
+                    <div class="suggestion-icon"><i data-lucide="info"></i></div>
+                    <div class="suggestion-text">Enter log entries in the Activity Tracker tab to receive personalized feedback.</div>
+                  </li>
+                </ul>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- 7. PROFILE & GOAL SETTINGS VIEW -->
+        <section id="profile-view" class="view-panel">
+          <div class="profile-layout">
+            
+            <!-- Left Info Panel -->
+            <div class="profile-left-col">
+              <div class="dashboard-card profile-details-card">
+                <div class="profile-header-edit">
+                  <div class="avatar-edit-wrapper">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop" alt="User Profile" class="avatar-large" id="profileAvatar">
+                    <label class="avatar-upload-label" title="Change Avatar (Demo)">
+                      <i data-lucide="camera"></i>
+                      <input type="file" id="avatarUploadInput" style="display: none;" accept="image/*">
+                    </label>
+                  </div>
+                  <h3 id="profileNameDisplay">Guest User</h3>
+                  <span class="user-role">AuraFit Member</span>
+                </div>
+                
+                <hr class="card-divider">
+                
+                <form id="profileInfoForm">
+                  <div class="form-group">
+                    <label for="profileNameInput">Full Name</label>
+                    <input type="text" id="profileNameInput" value="Guest User" required>
+                  </div>
+                  
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="profileAgeInput">Age (years)</label>
+                      <input type="number" id="profileAgeInput" value="28" min="1" max="120">
+                    </div>
+                    <div class="form-group">
+                      <label for="profileWeightInput">Weight (kg)</label>
+                      <input type="number" id="profileWeightInput" value="70" min="20" max="300">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="profileHeightInput">Height (cm)</label>
+                    <input type="number" id="profileHeightInput" value="175" min="50" max="250">
+                  </div>
+                  
+                  <button type="submit" class="btn btn-primary btn-block">Save Profile Details</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Right Goals Panel -->
+            <div class="profile-right-col">
+              <div class="dashboard-card goals-config-card">
+                <div class="card-header">
+                  <h3>Customize Goals</h3>
+                  <i data-lucide="target"></i>
+                </div>
+                <p class="goals-desc">Setting custom daily limits dictates your dashboard percentages and directly scores your overall daily Health Index.</p>
+                
+                <form id="goalsConfigForm">
+                  <div class="form-group">
+                    <label for="goalSteps"><i data-lucide="footprints" class="text-green"></i> Daily Steps Goal</label>
+                    <div class="range-input-wrapper">
+                      <input type="range" id="goalSteps" min="1000" max="30000" step="500" value="10000">
+                      <span class="range-value" id="goalStepsValue">10,000 steps</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="goalExercise"><i data-lucide="timer" class="text-blue"></i> Daily Exercise Goal (mins)</label>
+                    <div class="range-input-wrapper">
+                      <input type="range" id="goalExercise" min="10" max="180" step="5" value="45">
+                      <span class="range-value" id="goalExerciseValue">45 mins</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="goalWater"><i data-lucide="droplet" class="text-cyan"></i> Daily Water Goal (liters)</label>
+                    <div class="range-input-wrapper">
+                      <input type="range" id="goalWater" min="1" max="8" step="0.25" value="3">
+                      <span class="range-value" id="goalWaterValue">3.00 L</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="goalSleep"><i data-lucide="moon" class="text-purple"></i> Daily Sleep Goal (hours)</label>
+                    <div class="range-input-wrapper">
+                      <input type="range" id="goalSleep" min="4" max="12" step="0.5" value="8">
+                      <span class="range-value" id="goalSleepValue">8.0 hrs</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="goalCalories"><i data-lucide="flame" class="text-red"></i> Daily Calories Goal (kcal)</label>
+                    <div class="range-input-wrapper">
+                      <input type="range" id="goalCalories" min="500" max="5000" step="50" value="2000">
+                      <span class="range-value" id="goalCaloriesValue">2,000 kcal</span>
+                    </div>
+                  </div>
+                  
+                  <button type="submit" class="btn btn-secondary btn-block">
+                    <i data-lucide="check"></i> Apply Custom Goals
+                  </button>
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- App Main Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
